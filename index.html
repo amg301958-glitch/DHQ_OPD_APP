@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DHQ Hospital D.I. Khan - Live OPD Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    
+    <!--  Navigation Bar -->
+    <header>
+        <div class="logo-area" onclick="switchDynamicPage('patient')">
+            <h1>DHQ Teaching Hospital D.I. Khan</h1>
+            <p>Outpatient Department (OPD) Live Portal</p>
+        </div>
+        <div class="nav-links">
+            <button id="btn-patient" class="active" onclick="switchDynamicPage('patient')">📋 Patient View</button>
+            <button id="btn-admin" onclick="switchDynamicPage('login')">🔐 Staff Login</button>
+        </div>
+    </header>
+
+    <main>
+        
+        <!-- 📄 DYNAMIC PAGE 1: PATIENT PORTAL ROSTER VIEW -->
+        <section id="page-patient" class="card">
+            <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+                <h3>OPD Doctors Duty Roster</h3>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <!-- Day Selector Dropdown -->
+                    <select id="daySelector" onchange="loadTodayOPD()" style="padding: 8px 12px; border-radius: 4px; border: 1px solid #cbd5e1; font-weight: 600; color: var(--primary-color); cursor: pointer;">
+                        <option value="Today">📅 Today (Auto)</option>
+                        <option value="Monday">Monday (سوموار)</option>
+                        <option value="Tuesday">Tuesday (منگل)</option>
+                        <option value="Wednesday">Wednesday (بدھ)</option>
+                        <option value="Thursday">Thursday (جمعرات)</option>
+                        <option value="Friday">Friday (جمعہ)</option>
+                        <option value="Saturday">Saturday (ہفتہ)</option>
+                    </select>
+                    <button style="background: var(--primary-color); color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold;" onclick="loadTodayOPD()">🔄 Refresh</button>
+                </div>
+            </div>
+            <h4 id="currentDayText" class="text-center">Reading current system time...</h4>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Doctor Name</th>
+                        <th>Specialization Department</th>
+                        <th>OPD Room No.</th>
+                        <th>Duty Status</th>
+                    </tr>
+                </thead>
+                <tbody id="opdTableBody">
+                    <!-- Dynamic doctor schedule rows load here -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 📄 DYNAMIC PAGE 2: ADMIN SECURE LOGIN PANEL -->
+        <section id="page-login" class="card hidden" style="max-width: 420px; margin: 0 auto;">
+            <div class="card-header">
+                <h3 style="text-align: center; width: 100%;">DHQ Admin Security Gate</h3>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>Admin Username:</label>
+                    <input type="text" id="loginUser" placeholder="Enter admin username..." required>
+                </div>
+                <div class="form-group">
+                    <label>Secret Password:</label>
+                    <input type="password" id="loginPass" placeholder="Enter security key password..." required>
+                </div>
+                <button type="submit" class="btn-submit">Verify Credentials & Unlock</button>
+            </form>
+        </section>
+
+        <!-- 📄 DYNAMIC PAGE 3: ADMIN FORM & ROSTER MANAGEMENT SCREEN -->
+        <section id="page-admin" class="card hidden" style="max-width: 850px; margin: 0 auto;">
+            <div class="card-header">
+                <h3>DHQ Staff Roster Management</h3>
+                <button onclick="switchDynamicPage('patient')" style="background:#dc2626; color:white; border:none; padding:6px 14px; border-radius:4px; cursor:pointer; font-weight:bold;">Logout ✖</button>
+            </div>
+
+            <!-- Add New Doctor Form -->
+            <form id="doctorForm" style="margin-bottom: 40px; padding-bottom: 30px; border-bottom: 2px solid #eee;">
+                <h4 style="margin-bottom: 15px; color: var(--primary-color);">+ Add New Doctor Schedule</h4>
+                <div class="form-group">
+                    <label>Doctor Full Name:</label>
+                    <input type="text" id="docName" placeholder="e.g., Dr. Nisar" required>
+                </div>
+                <div class="form-group">
+                    <label>Specialization Dept:</label>
+                    <select id="docSpecialization" required>
+                        <option value="">Choose Department</option>
+                        <option value="Medical Specialist">Medical Specialist</option>
+                        <option value="Surgical Specialist">Surgical Specialist</option>
+                        <option value="Orthopedic Specialist">Orthopedic Specialist</option>
+                        <option value="Skin Specialist">Skin Specialist</option>
+                        <option value="Eye Specialist">Eye Specialist</option>
+                        <option value="Children Specialist">Children Specialist</option>
+                        <option value="Cardiology">Cardiology</option>
+                        <option value="Dental Specialist">Dental Specialist</option>
+                        <option value="Physiotherapy">Physiotherapy</option>
+                        <option value="Neuro">Neuro</option>
+                        <option value="Urology">Urology</option>
+                        <option value="ENT">ENT</option>
+                        <option value="Nephrology">Nephrology</option>
+                        <option value="Hakeem / Tibb">Hakeem / Tibb</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>OPD Room Assignment:</label>
+                    <input type="text" id="docRoom" placeholder="e.g., OPD Room 01" required>
+                </div>
+                <div class="form-group">
+                    <label>Select Active Schedule Duty Days:</label>
+                    <div class="checkbox-group">
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Monday"> Monday</label>
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Tuesday"> Tuesday</label>
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Wednesday"> Wednesday</label>
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Thursday"> Thursday</label>
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Friday"> Friday</label>
+                        <label class="checkbox-item"><input type="checkbox" name="days" value="Saturday"> Saturday</label>
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Publish Schedule to Live Portal</button>
+            </form>
+
+            <!-- Manage Existing Doctors Table -->
+            <div>
+                <h4 style="margin-bottom: 15px; color: var(--primary-color);">Manage Existing Doctors & Daily Status</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Doctor & Dept</th>
+                            <th>OPD Days</th>
+                            <th>Change Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminDoctorsTable">
+                        <!-- Admin doctor management rows load here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
